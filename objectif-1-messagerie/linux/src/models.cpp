@@ -5,6 +5,16 @@
 #include <string>
 
 TM_MANAGER(Note)
+TM_MANAGER(User)
+TM_MANAGER(Media)
+TM_MANAGER(Conversation)
+TM_MANAGER(Participant)
+TM_MANAGER(Message)
+TM_MANAGER(Post)
+TM_MANAGER(Comment)
+TM_MANAGER(Reply)
+TM_MANAGER(Like)
+TM_MANAGER(Session)
 
 void initTModeler()
 {
