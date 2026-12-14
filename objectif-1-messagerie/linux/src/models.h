@@ -13,8 +13,75 @@ class Note : public TModel<Note> {
     TextField content;
 };
 
+class User : public TModel<User> {
+    TM_SCHEMA(User, "ngoma.models", TF(identifier), TF(name), TF(bio), TF(joinedAt), TF(deleted))
+
+    TextField identifier;
+    TextField name;
+    TextField bio;
+    TimeField joinedAt;
+    BoolField deleted;
+};
+
+class Conversation : public TModel<Conversation> {
+    TM_SCHEMA(Conversation, "ngoma.models", TF(title), TF(isGroup), TF(createdAt))
+
+    TextField title;
+    BoolField isGroup;
+    TimeField createdAt;
+};
+
+class Participant : public TModel<Participant> {
+    TM_SCHEMA(Participant, "ngoma.models", TF(conversation), TF(user))
+
+    ModelField<Conversation> conversation;
+    ModelField<User> user;
+};
+
+class Message : public TModel<Message> {
+    TM_SCHEMA(Message, "ngoma.models", TF(conversation), TF(author), TF(text), TF(sentAt), TF(editedAt), TF(deleted))
+
+    ModelField<Conversation> conversation;
+    ModelField<User> author;
+    TextField text;
+    TimeField sentAt;
+    TimeField editedAt;
+    BoolField deleted;
+};
+
+class Post : public TModel<Post> {
+    TM_SCHEMA(Post, "ngoma.models", TF(author), TF(text), TF(mediaPath), TF(createdAt), TF(editedAt), TF(deleted))
+
+    ModelField<User> author;
+    TextField text;
+    TextField mediaPath;
+    TimeField createdAt;
+    TimeField editedAt;
+    BoolField deleted;
+};
+
+class Comment : public TModel<Comment> {
+    TM_SCHEMA(Comment, "ngoma.models", TF(post), TF(author), TF(parent), TF(text), TF(createdAt), TF(editedAt), TF(deleted))
+
+    ModelField<Post> post;
+    ModelField<User> author;
+    ModelField<Comment> parent;
+    TextField text;
+    TimeField createdAt;
+    TimeField editedAt;
+    BoolField deleted;
+};
+
+class Like : public TModel<Like> {
+    TM_SCHEMA(Like, "ngoma.models", TF(post), TF(user), TF(createdAt))
+
+    ModelField<Post> post;
+    ModelField<User> user;
+    TimeField createdAt;
+};
+
 // Incrémenter pour repartir d'une base vide.
-constexpr int NGOMA_DB_VERSION = 1;
+constexpr int NGOMA_DB_VERSION = 2;
 
 void initTModeler();
 
