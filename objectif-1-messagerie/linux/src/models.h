@@ -43,10 +43,19 @@ class Message : public TModel<Message> {
 
     ModelField<Conversation> conversation;
     ModelField<User> author;
+    ModelField<Message> replyTo;
     TextField text;
     TimeField sentAt;
     TimeField editedAt;
     BoolField deleted;
+};
+
+class Reaction : public TModel<Reaction> {
+    TM_SCHEMA(Reaction, "ngoma.models", TF(message), TF(user), TF(emoji))
+    
+    ModelField<Message> message;
+    ModelField<User> user;
+    TextField emoji;
 };
 
 class Post : public TModel<Post> {
