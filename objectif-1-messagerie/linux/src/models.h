@@ -57,14 +57,14 @@ TimeField createdAt;
 
 
 class Participant : public TModel<Participant> {
+    TM_SCHEMA(Participant, "ngoma.models", TF(conversation), TF(user), TF(isPinned), TF(isMuted), TF(isArchived), TF(lastReadAt))
 
-TM_SCHEMA(Participant, "ngoma.models", TF(conversation), TF(user))
-
-
-ModelField<Conversation> conversation;
-
-ModelField<User> user;
-
+    ModelField<Conversation> conversation;
+    ModelField<User> user;
+    BoolField isPinned;
+    BoolField isMuted;
+    BoolField isArchived;
+    TimeField lastReadAt;
 };
 
 
@@ -162,7 +162,7 @@ TimeField createdAt;
 
 // Incrémenter pour repartir d'une base vide.
 
-constexpr int NGOMA_DB_VERSION = 3;
+constexpr int NGOMA_DB_VERSION = 4;
 
 
 void initTModeler();
