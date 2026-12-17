@@ -98,8 +98,8 @@ QString trimmed = text.trimmed();
 if (trimmed.isEmpty())
 return;
 
-Conversation conv = Conversation::tms.getById(conversationId);
-User author = User::tms.getById(m_me);
+Conversation conv = Conversation::tms.get(conversationId);
+User author = User::tms.get(m_me);
 if (conv.isNull() || author.isNull())
 return;
 
@@ -111,7 +111,7 @@ msg.sentAt = std::chrono::system_clock::now();
 msg.deleted = false;
 
 if (replyToId > 0) {
-Message parent = Message::tms.getById(replyToId);
+Message parent = Message::tms.get(replyToId);
 if (!parent.isNull()) {
 msg.replyTo = parent;
 }
@@ -127,7 +127,7 @@ QString trimmed = text.trimmed();
 if (trimmed.isEmpty())
 return false;
 
-Message msg = Message::tms.getById(id);
+Message msg = Message::tms.get(id);
 QString delStr = QString::fromStdString(msg.deleted.toString()).trimmed().toLower();
 bool isDeleted = (delStr == QStringLiteral("true") || delStr == QStringLiteral("1"));
 if (msg.isNull() || isDeleted)
@@ -146,7 +146,7 @@ return true;
 
 bool MessageBridge::remove(int id)
 {
-Message msg = Message::tms.getById(id);
+Message msg = Message::tms.get(id);
 QString delStr = QString::fromStdString(msg.deleted.toString()).trimmed().toLower();
 bool isDeleted = (delStr == QStringLiteral("true") || delStr == QStringLiteral("1"));
 if (msg.isNull() || isDeleted)
