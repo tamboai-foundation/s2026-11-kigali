@@ -16,7 +16,8 @@ int main(int argc, char *argv[])
 
     // ViewModel d'exemple, utilisable en QML : import models 1.0
     qmlRegisterType<NoteViewModel>("models", 1, 0, "NoteViewModel");
- qmlRegisterType<MessageBridge>("models", 1, 0, "MessageBridge");
+    MessageBridge messageBridge;
+    qmlRegisterSingletonInstance("models", 1, 0, "MessageBridge", &messageBridge);
 
     QQmlApplicationEngine engine;
     QObject::connect(

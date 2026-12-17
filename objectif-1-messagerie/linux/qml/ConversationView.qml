@@ -4,7 +4,6 @@ import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
 Rectangle {
- MessageBridge { id: messageBridge }
     id: view
     color: Theme.bg
 
@@ -16,7 +15,7 @@ Rectangle {
         for (var i = 0; i < list.length; i++) if (list[i].id === conversationId) return list[i]
         return null
     }
-    readonly property var messages: messageBridge.messages.filter(function (m) { return m.conversationId === conversationId })
+    readonly property var messages: MessageBridge.messages.filter(function (m) { return m.conversationId === conversationId })
 
     function hour(t) { return Qt.formatTime(new Date(t), "HH:mm") }
     function byId(id) {
@@ -26,8 +25,8 @@ Rectangle {
     function submit() {
         var text = input.text.trim()
         if (!text.length) return
-        if (editing) messageBridge.edit(editing.id, text)
-        else messageBridge.send(conversationId, text, replyTo ? replyTo.id : 0)
+        if (editing) MessageBridge.edit(editing.id, text)
+        else MessageBridge.send(conversationId, text, replyTo ? replyTo.id : 0)
         input.text = ""
         editing = null
         replyTo = null
@@ -134,7 +133,7 @@ Rectangle {
                         }
                         MenuItem { text: "Répondre"; onTriggered: { view.editing = null; view.replyTo = msg.modelData } }
                         MenuItem { visible: msg.mine; height: visible ? implicitHeight : 0; text: "Modifier"; onTriggered: { view.replyTo = null; view.editing = msg.modelData; input.text = msg.modelData.text } }
-                        MenuItem { visible: msg.mine; height: visible ? implicitHeight : 0; text: "Supprimer"; onTriggered: messageBridge.remove(msg.modelData.id) }
+                        MenuItem { visible: msg.mine; height: visible ? implicitHeight : 0; text: "Supprimer"; onTriggered: MessageBridge.remove(msg.modelData.id) }
                     }
                 }
 
