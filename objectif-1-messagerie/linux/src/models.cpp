@@ -13,6 +13,7 @@ TM_MANAGER(Reaction)
 TM_MANAGER(Post)
 TM_MANAGER(Comment)
 TM_MANAGER(Like)
+TM_MANAGER(Media)
 
 void initTModeler()
 {

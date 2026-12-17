@@ -104,23 +104,24 @@ TextField emoji;
 };
 
 
+class Media : public TModel<Media> {
+    TM_SCHEMA(Media, "ngoma.models", TF(file), TF(type), TF(label))
+
+    TextField file;
+    TextField type;
+    TextField label;
+};
+
+
 class Post : public TModel<Post> {
+    TM_SCHEMA(Post, "ngoma.models", TF(author), TF(text), TF(media), TF(createdAt), TF(editedAt), TF(deleted))
 
-TM_SCHEMA(Post, "ngoma.models", TF(author), TF(text), TF(mediaPath), TF(createdAt), TF(editedAt), TF(deleted))
-
-
-ModelField<User> author;
-
-TextField text;
-
-TextField mediaPath;
-
-TimeField createdAt;
-
-TimeField editedAt;
-
-BoolField deleted;
-
+    ModelField<User> author;
+    TextField text;
+    ModelField<Media> media;
+    TimeField createdAt;
+    TimeField editedAt;
+    BoolField deleted;
 };
 
 
@@ -162,7 +163,7 @@ TimeField createdAt;
 
 // Incrémenter pour repartir d'une base vide.
 
-constexpr int NGOMA_DB_VERSION = 4;
+constexpr int NGOMA_DB_VERSION = 5;
 
 
 void initTModeler();
