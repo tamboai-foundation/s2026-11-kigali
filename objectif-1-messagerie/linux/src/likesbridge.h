@@ -27,7 +27,7 @@ signals:
     void likesChanged();
 
 private:
-    int m_me = 1;
+    int m_me = 0;
     int m_revision = 0;
 };
 

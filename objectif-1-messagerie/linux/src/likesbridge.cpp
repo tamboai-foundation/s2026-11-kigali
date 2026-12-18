@@ -53,8 +53,8 @@ bool LikesBridge::toggleLike(int postId)
     if (postId <= 0 || m_me <= 0)
         return false;
 
-    Post post = Post::tms.getById(postId);
-    User user = User::tms.getById(m_me);
+    Post post = Post::tms.get(postId);
+    User user = User::tms.get(m_me);
     if (post.isNull() || isDeleted(post) || user.isNull())
         return false;
 
