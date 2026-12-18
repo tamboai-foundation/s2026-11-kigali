@@ -156,12 +156,14 @@ BoolField deleted;
 // "J'aime" sur un commentaire (une ligne = un utilisateur qui aime un commentaire).
 class CommentLike : public TModel<CommentLike> {
 
-TM_SCHEMA(CommentLike, "ngoma.models", TF(comment), TF(user))
+TM_SCHEMA(CommentLike, "ngoma.models", TF(comment), TF(user), TF(createdAt))
 
 
 ModelField<Comment> comment;
 
 ModelField<User> user;
+
+TimeField createdAt;
 
 };
 
