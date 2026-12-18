@@ -6,6 +6,7 @@
 #include "viewmodels.hpp"
 #include "mediabridge.h"
 #include "conversationsbridge.h"
+#include "likesbridge.h"
 
 int main(int argc, char *argv[])
 {
@@ -19,6 +20,7 @@ int main(int argc, char *argv[])
     qmlRegisterType<NoteViewModel>("models", 1, 0, "NoteViewModel");
     qmlRegisterType<MediaBridge>("models", 1, 0, "MediaBridge");
     qmlRegisterType<ConversationsBridge>("models", 1, 0, "ConversationsBridge");
+    qmlRegisterType<LikesBridge>("models", 1, 0, "LikesBridge");
 
     QQmlApplicationEngine engine;
     QObject::connect(
