@@ -1,6 +1,3 @@
-#ifndef TEST_H
-  #define TEST_H
-#endif
 #ifndef REACTIONSBRIDGE_H
 #define REACTIONSBRIDGE_H
 
