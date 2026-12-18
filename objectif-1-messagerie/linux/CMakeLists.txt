@@ -46,6 +46,8 @@ qt_add_qml_module(appNGoma
         src/conversationsbridge.cpp
         src/mediabridge.h
         src/mediabridge.cpp
+        src/reactionsbridge.h
+        src/reactionsbridge.cpp
 )
 
 # TModeler C++ via FetchContent (même schéma que cpp/tests/qtcreator)
