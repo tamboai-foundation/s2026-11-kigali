@@ -5,6 +5,7 @@
 
 #include "viewmodels.hpp"
 #include "mediabridge.h"
+#include "conversationsbridge.h"
 
 int main(int argc, char *argv[])
 {
@@ -17,6 +18,7 @@ int main(int argc, char *argv[])
     // ViewModel d'exemple, utilisable en QML : import models 1.0
     qmlRegisterType<NoteViewModel>("models", 1, 0, "NoteViewModel");
     qmlRegisterType<MediaBridge>("models", 1, 0, "MediaBridge");
+    qmlRegisterType<ConversationsBridge>("models", 1, 0, "ConversationsBridge");
 
     QQmlApplicationEngine engine;
     QObject::connect(
