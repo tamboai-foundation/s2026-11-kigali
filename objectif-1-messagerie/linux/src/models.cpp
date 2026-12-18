@@ -12,6 +12,7 @@ TM_MANAGER(Message)
 TM_MANAGER(Reaction)
 TM_MANAGER(Post)
 TM_MANAGER(Comment)
+TM_MANAGER(CommentLike)
 TM_MANAGER(Like)
 TM_MANAGER(Media)
 

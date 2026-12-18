@@ -7,6 +7,8 @@
 #include "mediabridge.h"
 #include "conversationsbridge.h"
 #include "likesbridge.h"
+#include "usersbridge.h"
+#include "reactionsbridge.h"
 
 int main(int argc, char *argv[])
 {
@@ -21,6 +23,8 @@ int main(int argc, char *argv[])
     qmlRegisterType<MediaBridge>("models", 1, 0, "MediaBridge");
     qmlRegisterType<ConversationsBridge>("models", 1, 0, "ConversationsBridge");
     qmlRegisterType<LikesBridge>("models", 1, 0, "LikesBridge");
+    qmlRegisterType<UsersBridge>("models", 1, 0, "UsersBridge");
+    qmlRegisterType<ReactionsBridge>("models", 1, 0, "ReactionsBridge");
 
     QQmlApplicationEngine engine;
     QObject::connect(

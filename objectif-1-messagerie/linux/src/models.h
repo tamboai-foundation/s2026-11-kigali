@@ -29,7 +29,7 @@ TextField content;
 
 class User : public TModel<User> {
 
-TM_SCHEMA(User, "ngoma.models", TF(identifier), TF(name), TF(bio), TF(joinedAt), TF(deleted))
+TM_SCHEMA(User, "ngoma.models", TF(identifier), TF(name), TF(bio), TF(joinedAt), TF(deleted), TF(passwordHash))
 
 
 TextField identifier;
@@ -41,6 +41,9 @@ TextField bio;
 TimeField joinedAt;
 
 BoolField deleted;
+
+// Mot de passe : "sel$empreinte" (SHA-256 salé), jamais le mot de passe en clair.
+TextField passwordHash;
 
 };
 
@@ -150,6 +153,21 @@ BoolField deleted;
 };
 
 
+// "J'aime" sur un commentaire (une ligne = un utilisateur qui aime un commentaire).
+class CommentLike : public TModel<CommentLike> {
+
+TM_SCHEMA(CommentLike, "ngoma.models", TF(comment), TF(user), TF(createdAt))
+
+
+ModelField<Comment> comment;
+
+ModelField<User> user;
+
+TimeField createdAt;
+
+};
+
+
 class Like : public TModel<Like> {
 
 TM_SCHEMA(Like, "ngoma.models", TF(post), TF(user), TF(createdAt))
@@ -166,7 +184,7 @@ TimeField createdAt;
 
 // Incrémenter pour repartir d'une base vide.
 
-constexpr int NGOMA_DB_VERSION = 5;
+constexpr int NGOMA_DB_VERSION = 6;
 
 
 void initTModeler();

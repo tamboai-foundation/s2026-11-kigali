@@ -117,7 +117,7 @@ int ConversationsBridge::unreadCount(int conversationId, qint64 lastReadMs) cons
 void ConversationsBridge::markRead(int id)
 {
     Participant p = myParticipant(id);
-    if (p.isNull())
+    if (p.isNull() || p.key().empty())
         return;
     p.lastReadAt = std::chrono::system_clock::now();
     p.save();
@@ -127,7 +127,7 @@ void ConversationsBridge::markRead(int id)
 void ConversationsBridge::setPinned(int id, bool value)
 {
     Participant p = myParticipant(id);
-    if (p.isNull())
+       if (p.isNull() || p.key().empty())
         return;
     p.isPinned = value;
     p.save();
@@ -137,7 +137,7 @@ void ConversationsBridge::setPinned(int id, bool value)
 void ConversationsBridge::setMuted(int id, bool value)
 {
     Participant p = myParticipant(id);
-    if (p.isNull())
+       if (p.isNull() || p.key().empty())
         return;
     p.isMuted = value;
     p.save();
@@ -147,7 +147,7 @@ void ConversationsBridge::setMuted(int id, bool value)
 void ConversationsBridge::setArchived(int id, bool value)
 {
     Participant p = myParticipant(id);
-    if (p.isNull())
+       if (p.isNull() || p.key().empty())
         return;
     p.isArchived = value;
     p.save();
