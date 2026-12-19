@@ -134,7 +134,9 @@ int CommentsBridge::addComment(int postId, const QString &text, int parentId)
     if (parentId > 0) {
         parent = Comment::tms.get(parentId);
         Post parentPost = parent.isNull() ? Post() : parent.post.get();
-        if (parent.isNull() || parentPost.isNull() || keyOf(parentPost.key().toString()) != postId)
+        // On ne répond pas à un commentaire supprimé.
+        if (parent.isNull() || toBool(parent.deleted.toString()) || parentPost.isNull()
+            || keyOf(parentPost.key().toString()) != postId)
             return 0;
     }
 
@@ -195,6 +197,14 @@ bool CommentsBridge::removeComment(int id)
     c.text = std::string();
     c.deleted = true;
     c.save();
+
+    // Les "j'aime" d'un commentaire supprimé n'ont plus de sens : on les supprime.
+    auto allLikes = CommentLike::tms.all();
+    for (auto &l : allLikes) {
+        Comment lc = l.comment.get();
+        if (!lc.isNull() && keyOf(lc.key().toString()) == id)
+            l.del();
+    }
     touch();
     return true;
 }
@@ -203,7 +213,8 @@ bool CommentsBridge::toggleCommentLike(int id)
 {
     Comment c = Comment::tms.get(id);
     User user = User::tms.get(m_me);
-    if (c.isNull() || user.isNull())
+    // On n'aime pas un commentaire supprimé.
+    if (c.isNull() || user.isNull() || toBool(c.deleted.toString()))
         return false;
 
     auto all = CommentLike::tms.all();
