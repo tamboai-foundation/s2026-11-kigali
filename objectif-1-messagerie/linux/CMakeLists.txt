@@ -54,6 +54,8 @@ qt_add_qml_module(appNGoma
         src/accountbridge.cpp
         src/commentsbridge.h
         src/commentsbridge.cpp
+        src/postsbridge.h
+        src/postsbridge.cpp
 )
 
 # TModeler C++ via FetchContent (même schéma que cpp/tests/qtcreator)
