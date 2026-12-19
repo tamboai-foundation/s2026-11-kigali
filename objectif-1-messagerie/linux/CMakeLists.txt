@@ -38,10 +38,8 @@ qt_add_qml_module(appNGoma
         src/models.h
         src/models.cpp
         src/viewmodels.hpp
- src/messagebridge.h
- src/messagebridge.cpp
- src/messagebridge.h
- src/messagebridge.cpp
+        src/messagebridge.h
+        src/messagebridge.cpp
         src/conversationsbridge.h
         src/conversationsbridge.cpp
         src/mediabridge.h
