@@ -132,7 +132,23 @@ void MessageBridge::send(int conversationId, const QString &text, int replyToId)
     User author = User::tms.get(m_me);
     if (conv.isNull() || author.isNull())
         return;
-
+// L'expediteur doit participer a la conversation.
+    // On verifie chaque champ avant de le lire (isNull) comme ailleurs dans le pont.
+    bool isParticipant = false;
+    auto participants = Participant::tms.all();
+    for (auto &p : participants) {
+        Conversation pc = p.conversation.get();
+        User pu = p.user.get();
+        if (pc.isNull() || pu.isNull())
+            continue;
+        if (keyOf(pc.key().toString()) == conversationId
+            && keyOf(pu.key().toString()) == m_me) {
+            isParticipant = true;
+            break;
+        }
+    }
+    if (!isParticipant)
+        return;
     // La réponse doit viser un message de la même conversation ; sinon c'est un message simple.
     Message parent;
     bool hasParent = false;
