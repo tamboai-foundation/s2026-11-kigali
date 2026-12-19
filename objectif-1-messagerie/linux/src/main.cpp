@@ -11,6 +11,7 @@
 #include "reactionsbridge.h"
 #include "accountbridge.h"
 #include "commentsbridge.h"
+#include "messagebridge.h"
 
 int main(int argc, char *argv[])
 {
@@ -29,6 +30,7 @@ int main(int argc, char *argv[])
     qmlRegisterType<ReactionsBridge>("models", 1, 0, "ReactionsBridge");
     qmlRegisterType<AccountBridge>("models", 1, 0, "AccountBridge");
     qmlRegisterType<CommentsBridge>("models", 1, 0, "CommentsBridge");
+    qmlRegisterType<MessageBridge>("models", 1, 0, "MessageBridge");
 
     QQmlApplicationEngine engine;
     QObject::connect(
