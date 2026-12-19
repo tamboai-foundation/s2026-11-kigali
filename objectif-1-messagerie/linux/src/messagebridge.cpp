@@ -1,164 +1,206 @@
 #include "messagebridge.h"
 #include <QDateTime>
+#include <QJsonValue>
+#include <algorithm>
 #include <chrono>
 #include <vector>
 
-MessageBridge::MessageBridge(QObject *parent)
-: QObject(parent)
+static int keyOf(const std::string &key)
 {
-Message::tms.onModelChange([this](std::vector<int>) {
-emit messagesChanged();
-});
+    return QString::fromStdString(key).toInt();
+}
+
+static bool toBool(const std::string &value)
+{
+    const QString s = QString::fromStdString(value).trimmed().toLower();
+    return s == QStringLiteral("true") || s == QStringLiteral("1");
+}
+
+static qint64 toMs(const std::string &value)
+{
+    QString s = QString::fromStdString(value).trimmed();
+    if (s.isEmpty() || s == QStringLiteral("0") || s == QStringLiteral("null"))
+        return 0;
+    QDateTime dt = QDateTime::fromString(s, Qt::ISODateWithMs);
+    if (dt.isValid())
+        return dt.toMSecsSinceEpoch();
+    return s.toLongLong();
+}
+
+MessageBridge::MessageBridge(QObject *parent)
+    : QObject(parent)
+{
+    Message::tms.onModelChange([this](std::vector<int>) { touch(); });
+}
+
+void MessageBridge::touch()
+{
+    ++m_revision;
+    emit messagesChanged();
 }
 
 int MessageBridge::me() const
 {
-return m_me;
+    return m_me;
 }
 
 void MessageBridge::setMe(int userId)
 {
-if (m_me != userId) {
-m_me = userId;
-emit meChanged();
+    if (m_me != userId) {
+        m_me = userId;
+        emit meChanged();
+    }
 }
+
+int MessageBridge::revision() const
+{
+    return m_revision;
 }
 
 QVariantMap MessageBridge::messageToVariant(Message &msg) const
 {
-QVariantMap map;
-map[QStringLiteral("id")] = QString::fromStdString(msg.key().toString()).toInt();
+    QVariantMap map;
+    map[QStringLiteral("id")] = keyOf(msg.key().toString());
 
-Conversation conv = msg.conversation.get();
-map[QStringLiteral("conversationId")] = conv.isNull() ? 0 : QString::fromStdString(conv.key().toString()).toInt();
+    Conversation conv = msg.conversation.get();
+    map[QStringLiteral("conversationId")] = conv.isNull() ? 0 : keyOf(conv.key().toString());
 
-User auth = msg.author.get();
-map[QStringLiteral("authorId")] = auth.isNull() ? 0 : QString::fromStdString(auth.key().toString()).toInt();
+    User auth = msg.author.get();
+    map[QStringLiteral("authorId")] = auth.isNull() ? 0 : keyOf(auth.key().toString());
 
-Message parent = msg.replyTo.get();
-map[QStringLiteral("replyToId")] = parent.isNull() ? 0 : QString::fromStdString(parent.key().toString()).toInt();
+    // replyTo est renseigné à la création (0 = pas de réponse) : sa lecture ne plante donc pas.
+    Message parent = msg.replyTo.get();
+    map[QStringLiteral("replyToId")] = parent.isNull() ? 0 : keyOf(parent.key().toString());
 
-QString delStr = QString::fromStdString(msg.deleted.toString()).trimmed().toLower();
-bool isDeleted = (delStr == QStringLiteral("true") || delStr == QStringLiteral("1"));
-map[QStringLiteral("deleted")] = isDeleted;
-map[QStringLiteral("text")] = isDeleted ? QString() : QString::fromStdString(msg.text.toString());
+    const bool deleted = toBool(msg.deleted.toString());
+    map[QStringLiteral("deleted")] = deleted;
+    map[QStringLiteral("text")] = deleted ? QString() : QString::fromStdString(msg.text.toString());
 
-QString sentStr = QString::fromStdString(msg.sentAt.toString());
-qint64 sentMs = QDateTime::fromString(sentStr, Qt::ISODateWithMs).isValid()
-? QDateTime::fromString(sentStr, Qt::ISODateWithMs).toMSecsSinceEpoch()
-: sentStr.toLongLong();
-map[QStringLiteral("time")] = sentMs;
-
-QString editedStr = QString::fromStdString(msg.editedAt.toString()).trimmed();
-bool hasEdited = !editedStr.isEmpty() && editedStr != QStringLiteral("0") && editedStr != QStringLiteral("null");
-map[QStringLiteral("edited")] = hasEdited;
-map[QStringLiteral("editedAt")] = editedStr;
-
-return map;
+    const qint64 sentMs = toMs(msg.sentAt.toString());
+    const qint64 editedMs = toMs(msg.editedAt.toString());
+    map[QStringLiteral("time")] = sentMs;
+    // "jamais modifié" = editedAt égal à sentAt (renseigné à l'envoi).
+    map[QStringLiteral("edited")] = editedMs != sentMs;
+    map[QStringLiteral("editedAt")] = editedMs;
+    return map;
 }
 
 QVariantList MessageBridge::messages() const
 {
-QVariantList list;
-auto allMsgs = Message::tms.all();
-for (auto &msg : allMsgs) {
-list.append(messageToVariant(msg));
-}
-return list;
+    struct Row { qint64 time; QVariantMap map; };
+    std::vector<Row> rows;
+    auto all = Message::tms.all();
+    for (auto &msg : all) {
+        QVariantMap map = messageToVariant(msg);
+        rows.push_back({map.value(QStringLiteral("time")).toLongLong(), map});
+    }
+    std::stable_sort(rows.begin(), rows.end(), [](const Row &a, const Row &b) { return a.time < b.time; });
+    QVariantList list;
+    for (auto &r : rows)
+        list.append(r.map);
+    return list;
 }
 
 QVariantList MessageBridge::messagesOf(int conversationId) const
 {
-QVariantList list;
-auto allMsgs = Message::tms.all();
-for (auto &msg : allMsgs) {
-Conversation conv = msg.conversation.get();
-if (!conv.isNull() && QString::fromStdString(conv.key().toString()).toInt() == conversationId) {
-list.append(messageToVariant(msg));
-}
-}
-return list;
+    QVariantList list;
+    const QVariantList all = messages();
+    for (const QVariant &v : all) {
+        if (v.toMap().value(QStringLiteral("conversationId")).toInt() == conversationId)
+            list.append(v);
+    }
+    return list;
 }
 
-QVariantMap MessageBridge::lastMessage(int conversationId) const
+QVariant MessageBridge::lastMessage(int conversationId) const
 {
-QVariantList list = messagesOf(conversationId);
-for (int i = list.size() - 1; i >= 0; --i) {
-QVariantMap item = list.at(i).toMap();
-if (!item.value(QStringLiteral("deleted")).toBool()) {
-return item;
-}
-}
-return QVariantMap();
+    const QVariantList list = messagesOf(conversationId);
+    for (int i = list.size() - 1; i >= 0; --i) {
+        if (!list.at(i).toMap().value(QStringLiteral("deleted")).toBool())
+            return list.at(i);
+    }
+    return QVariant::fromValue(QJsonValue(QJsonValue::Null));
 }
 
 void MessageBridge::send(int conversationId, const QString &text, int replyToId)
 {
-QString trimmed = text.trimmed();
-if (trimmed.isEmpty())
-return;
+    const QString trimmed = text.trimmed();
+    if (trimmed.isEmpty())
+        return;
 
-Conversation conv = Conversation::tms.getById(conversationId);
-User author = User::tms.getById(m_me);
-if (conv.isNull() || author.isNull())
-return;
+    Conversation conv = Conversation::tms.get(conversationId);
+    User author = User::tms.get(m_me);
+    if (conv.isNull() || author.isNull())
+        return;
 
-Message msg;
-msg.conversation = conv;
-msg.author = author;
-msg.text = trimmed.toStdString();
-msg.sentAt = std::chrono::system_clock::now();
-msg.deleted = false;
+    // La réponse doit viser un message de la même conversation ; sinon c'est un message simple.
+    Message parent;
+    bool hasParent = false;
+    if (replyToId > 0) {
+        parent = Message::tms.get(replyToId);
+        if (!parent.isNull()) {
+            Conversation parentConv = parent.conversation.get();
+            hasParent = !parentConv.isNull() && keyOf(parentConv.key().toString()) == conversationId;
+        }
+    }
 
-if (replyToId > 0) {
-Message parent = Message::tms.getById(replyToId);
-if (!parent.isNull()) {
-msg.replyTo = parent;
-}
-}
-
-msg.save();
-emit messagesChanged();
+    Message msg;
+    msg.conversation = conv;
+    msg.author = author;
+    // TModeler v1.0.0 lève std::bad_any_cast si on relit un champ jamais renseigné :
+    // on renseigne donc TOUS les champs à la création.
+    if (hasParent)
+        msg.replyTo = parent;
+    else
+        msg.replyTo.IntFieldBase<ModelField<Message>>::set(0); // pas de réponse
+    msg.text = trimmed.toStdString();
+    const auto now = std::chrono::system_clock::now();
+    msg.sentAt = now;
+    msg.editedAt = now; // "jamais modifié" = editedAt égal à sentAt
+    msg.deleted = false;
+    msg.save();
+    touch();
 }
 
 bool MessageBridge::edit(int id, const QString &text)
 {
-QString trimmed = text.trimmed();
-if (trimmed.isEmpty())
-return false;
+    const QString trimmed = text.trimmed();
+    if (trimmed.isEmpty())
+        return false;
 
-Message msg = Message::tms.getById(id);
-QString delStr = QString::fromStdString(msg.deleted.toString()).trimmed().toLower();
-bool isDeleted = (delStr == QStringLiteral("true") || delStr == QStringLiteral("1"));
-if (msg.isNull() || isDeleted)
-return false;
+    // On vérifie l'existence AVANT de lire un champ : sur un id inconnu, un champ jamais renseigné plante.
+    Message msg = Message::tms.get(id);
+    if (msg.isNull() || toBool(msg.deleted.toString()))
+        return false;
+    User auth = msg.author.get();
+    if (auth.isNull() || keyOf(auth.key().toString()) != m_me)
+        return false;
 
-User auth = msg.author.get();
-if (auth.isNull() || QString::fromStdString(auth.key().toString()).toInt() != m_me)
-return false;
-
-msg.text = trimmed.toStdString();
-msg.editedAt = std::chrono::system_clock::now();
-msg.save();
-emit messagesChanged();
-return true;
+    msg.text = trimmed.toStdString();
+    // Les dates sont stockées à la seconde près : on garantit editedAt > sentAt
+    // pour que "modifié" (editedAt différent de sentAt) soit bien détecté.
+    qint64 editedMs = QDateTime::currentMSecsSinceEpoch() / 1000 * 1000;
+    const qint64 sentMs = toMs(msg.sentAt.toString());
+    if (editedMs <= sentMs)
+        editedMs = sentMs + 1000;
+    msg.editedAt = std::chrono::system_clock::time_point(std::chrono::milliseconds(editedMs));
+    msg.save();
+    touch();
+    return true;
 }
 
 bool MessageBridge::remove(int id)
 {
-Message msg = Message::tms.getById(id);
-QString delStr = QString::fromStdString(msg.deleted.toString()).trimmed().toLower();
-bool isDeleted = (delStr == QStringLiteral("true") || delStr == QStringLiteral("1"));
-if (msg.isNull() || isDeleted)
-return false;
+    Message msg = Message::tms.get(id);
+    if (msg.isNull() || toBool(msg.deleted.toString()))
+        return false;
+    User auth = msg.author.get();
+    if (auth.isNull() || keyOf(auth.key().toString()) != m_me)
+        return false;
 
-User auth = msg.author.get();
-if (auth.isNull() || QString::fromStdString(auth.key().toString()).toInt() != m_me)
-return false;
-
-msg.text = "";
-msg.deleted = true;
-msg.save();
-emit messagesChanged();
-return true;
+    msg.text = std::string();
+    msg.deleted = true;
+    msg.save();
+    touch();
+    return true;
 }
