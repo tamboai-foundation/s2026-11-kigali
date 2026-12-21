@@ -8,6 +8,7 @@ Rectangle {
     signal done()
 
     property bool registering: false
+    property string error: ""
 
     Rectangle {
         anchors.centerIn: parent
@@ -44,9 +45,16 @@ Rectangle {
                 contentItem: Label { text: submit.text; color: "white"; font.bold: true; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                 background: Rectangle { radius: 12; color: submit.down ? Theme.brandDark : Theme.brand }
                 onClicked: {
-                    if (page.registering) MockBridge.register(nameField.text, idField.text, pwdField.text)
-                    else MockBridge.login(idField.text, pwdField.text)
-                    page.done()
+                    var u = page.registering ? MockBridge.register(nameField.text, idField.text, pwdField.text)
+                                             : MockBridge.login(idField.text, pwdField.text)
+                    if (u) {
+                        page.error = ""
+                        page.done()
+                    } else {
+                        page.error = page.registering
+                            ? "Inscription impossible : identifiant et mot de passe obligatoires, identifiant non déjà utilisé."
+                            : "Identifiant ou mot de passe incorrect."
+                    }
                 }
             }
             Button {
@@ -54,9 +62,9 @@ Rectangle {
                 Layout.alignment: Qt.AlignHCenter
                 text: page.registering ? "J'ai déjà un compte" : "Créer un compte"
                 palette.buttonText: Theme.brand
-                onClicked: page.registering = !page.registering
+                onClicked: { page.registering = !page.registering; page.error = "" }
             }
-            Label { text: "Mode démo : tout identifiant est accepté."; color: Theme.grey; font.pixelSize: 12 }
+            Label { visible: page.error.length > 0; text: page.error; color: Theme.brand; font.pixelSize: 12; wrapMode: Text.WordWrap; Layout.fillWidth: true }
         }
     }
 }
