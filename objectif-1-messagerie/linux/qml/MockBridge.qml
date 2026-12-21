@@ -42,7 +42,7 @@ QtObject {
     property int _convTick: 0
     property var _convWatcher: Connections {
         target: bridge.convB
-        function onConversationsChanged() { Qt.callLater(function () { bridge._convTick++ }) }
+        function onConversationsChanged() { Qt.callLater(bridge._convTickLater) }
     }
     readonly property var conversations: {
         var tick = _convTick
@@ -55,13 +55,17 @@ QtObject {
     // Après une action explicite (enregistrement TModeler terminé), on peut recalculer tout de suite :
     // une lecture juste après login / send / createConversation voit donc des données à jour.
     function _bump() { _tick++; _convTick++ }
+    // Fonctions nommées : Qt.callLater fusionne les appels répétés à la même fonction (une seule mise à jour par tour
+    // de boucle d'événements, même après de nombreux envois d'affilée).
+    function _tickLater() { _tick++ }
+    function _convTickLater() { _convTick++ }
     property var _reactionsWatcher: Connections {
         target: bridge.reactB
-        function onReactionsChanged() { Qt.callLater(function () { bridge._tick++ }) }
+        function onReactionsChanged() { Qt.callLater(bridge._tickLater) }
     }
     property var _msgWatcher: Connections {
         target: bridge.msgB
-        function onMessagesChanged() { Qt.callLater(function () { bridge._tick++ }) }
+        function onMessagesChanged() { Qt.callLater(bridge._tickLater) }
     }
     function _withReactions(list) {
         var all = reactB.reactionsForAll()   // une seule lecture de la table des réactions
@@ -72,11 +76,6 @@ QtObject {
             out.push(n)
         }
         return out
-    }
-    // Tous les messages, avec leurs réactions { emoji: nombre }
-    readonly property var messages: {
-        var tick = _tick
-        return _withReactions(msgB.allMessages())
     }
     // Calculé à la demande (toujours à jour), et réévalué dans un binding à chaque changement de message ou de réaction
     function messagesOf(conversationId) {
