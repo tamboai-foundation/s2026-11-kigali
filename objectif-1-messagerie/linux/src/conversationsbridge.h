@@ -20,6 +20,8 @@ public:
     void setMe(int userId);
 
     QVariantList conversations() const;
+    // Vraie copie JS (la propriété est relue à chaque élément côté QML).
+    Q_INVOKABLE QVariantList allConversations() const { return conversations(); }
 
     Q_INVOKABLE void markRead(int id);
     Q_INVOKABLE void setPinned(int id, bool value);
