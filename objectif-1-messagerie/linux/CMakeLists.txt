@@ -13,7 +13,7 @@ qt_add_executable(appNGoma
     src/main.cpp
 )
 
-# Singletons QML : Theme (charte rouge) et MockBridge (mock du pont UI <-> TModeler)
+# Singletons QML : Theme (charte rouge) et MockBridge (pont UI <-> TModeler, délègue aux objets C++ des lots)
 set_source_files_properties(qml/Theme.qml qml/MockBridge.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
 qt_add_qml_module(appNGoma
