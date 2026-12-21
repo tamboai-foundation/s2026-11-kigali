@@ -14,7 +14,7 @@ Rectangle {
         for (var i = 0; i < list.length; i++) if (list[i].id === conversationId) return list[i]
         return null
     }
-    readonly property var messages: MockBridge.messages.filter(function (m) { return m.conversationId === conversationId })
+    readonly property var messages: MockBridge.messagesOf(conversationId)
 
     function hour(t) { return Qt.formatTime(new Date(t), "HH:mm") }
     function byId(id) {
