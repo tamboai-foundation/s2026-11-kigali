@@ -60,23 +60,32 @@ int MessageBridge::revision() const
 QVariantMap MessageBridge::messageToVariant(Message &msg) const
 {
     QVariantMap map;
-    map[QStringLiteral("id")] = keyOf(msg.key().toString());
+    const int id = keyOf(msg.key().toString());
+    map[QStringLiteral("id")] = id;
 
-    Conversation conv = msg.conversation.get();
-    map[QStringLiteral("conversationId")] = conv.isNull() ? 0 : keyOf(conv.key().toString());
-
-    User auth = msg.author.get();
-    map[QStringLiteral("authorId")] = auth.isNull() ? 0 : keyOf(auth.key().toString());
-
-    // replyTo est renseigné à la création (0 = pas de réponse) : sa lecture ne plante donc pas.
-    Message parent = msg.replyTo.get();
-    map[QStringLiteral("replyToId")] = parent.isNull() ? 0 : keyOf(parent.key().toString());
+    const std::string sentStr = msg.sentAt.toString();
+    auto it = m_relations.find(id);
+    if (it == m_relations.end() || it->sentAt != sentStr) {
+        Relations rel;
+        rel.sentAt = sentStr;
+        Conversation conv = msg.conversation.get();
+        rel.conversationId = conv.isNull() ? 0 : keyOf(conv.key().toString());
+        User auth = msg.author.get();
+        rel.authorId = auth.isNull() ? 0 : keyOf(auth.key().toString());
+        // replyTo est renseigné à la création (0 = pas de réponse) : sa lecture ne plante donc pas.
+        Message parent = msg.replyTo.get();
+        rel.replyToId = parent.isNull() ? 0 : keyOf(parent.key().toString());
+        it = m_relations.insert(id, rel);
+    }
+    map[QStringLiteral("conversationId")] = it->conversationId;
+    map[QStringLiteral("authorId")] = it->authorId;
+    map[QStringLiteral("replyToId")] = it->replyToId;
 
     const bool deleted = toBool(msg.deleted.toString());
     map[QStringLiteral("deleted")] = deleted;
     map[QStringLiteral("text")] = deleted ? QString() : QString::fromStdString(msg.text.toString());
 
-    const qint64 sentMs = toMs(msg.sentAt.toString());
+    const qint64 sentMs = toMs(sentStr);
     const qint64 editedMs = toMs(msg.editedAt.toString());
     map[QStringLiteral("time")] = sentMs;
     // "jamais modifié" = editedAt égal à sentAt (renseigné à l'envoi).
