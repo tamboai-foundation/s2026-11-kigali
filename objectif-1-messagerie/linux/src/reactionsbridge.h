@@ -27,6 +27,8 @@ public:
     Q_INVOKABLE bool react(int messageId, const QString &emoji);
     // { "👍": 2, "❤️": 1 } : nombre de réactions par emoji pour ce message.
     Q_INVOKABLE QVariantMap reactionsOf(int messageId) const;
+    // Toutes les réactions en un seul chargement de la table : { "<messageId>": { emoji: nombre } }.
+    Q_INVOKABLE QVariantMap reactionsForAll() const;
 
 signals:
     void meChanged();
