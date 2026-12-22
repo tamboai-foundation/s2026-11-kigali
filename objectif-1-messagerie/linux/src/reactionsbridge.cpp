@@ -84,3 +84,22 @@ QVariantMap ReactionsBridge::reactionsOf(int messageId) const
     }
     return counts;
 }
+
+QVariantMap ReactionsBridge::reactionsForAll() const
+{
+    QVariantMap result;
+    auto all = Reaction::tms.all();
+    for (auto &r : all) {
+        Message rm = r.message.get();
+        if (rm.isNull())
+            continue;
+        const QString mid = rm.key().toString().empty() ? QString() : QString::fromStdString(rm.key().toString());
+        if (mid.isEmpty())
+            continue;
+        const QString e = QString::fromStdString(r.emoji.toString());
+        QVariantMap counts = result.value(mid).toMap();
+        counts[e] = counts.value(e, 0).toInt() + 1;
+        result[mid] = counts;
+    }
+    return result;
+}
