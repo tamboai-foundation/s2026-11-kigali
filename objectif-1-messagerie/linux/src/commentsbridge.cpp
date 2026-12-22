@@ -21,6 +21,10 @@ static qint64 toMs(const std::string &value)
     QString s = QString::fromStdString(value).trimmed();
     if (s.isEmpty() || s == QStringLiteral("0") || s == QStringLiteral("null"))
         return 0;
+    // TModeler écrit l'heure LOCALE suivie d'un « Z » (format %Y-%m-%dT%H:%M:%SZ) : ce « Z » est trompeur.
+    // On le retire pour que Qt lise la chaîne en heure locale, sinon l'heure affichée a une heure de décalage.
+    if (s.endsWith(QLatin1Char('Z')))
+        s.chop(1);
     QDateTime dt = QDateTime::fromString(s, Qt::ISODateWithMs);
     if (dt.isValid())
         return dt.toMSecsSinceEpoch();
