@@ -47,9 +47,12 @@ Pour déprotéger, on lit le tableau dans l'autre sens : A devient B, K devient 
 - **Accents** (é, è, à, etc.) : recopiés tels quels, sans être protégés. Aucune lettre protégée n'est un accent, donc il n'y a pas de confusion au retour. Limite connue : les lettres accentuées restent lisibles.
 - **Mot-clé valide** : uniquement des lettres, sans accent. Il est mis en majuscules avant usage. Un mot-clé vide est refusé.
 
+NB : Un mot clé avec espace, chiffre ou accent est refusé avec une erreur
+
 ## Point faible connu
 
 Si le mot-clé est court, les dernières lettres de l'alphabet restent parfois inchangées. Avec YAOUNDE, seul Z reste Z. Un mot-clé plus long est préférable.
+L'analyse de fréquence : une lettre donne toujours la même lettre, donc on peut deviner le E.
 
 ## Critère pour le Lot 2 (Code)
 
