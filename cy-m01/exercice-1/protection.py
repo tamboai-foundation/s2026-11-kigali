@@ -14,8 +14,10 @@ ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 
 def _verifier_mot_cle(mot_cle):
-    """Refuse un mot-clé vide ou qui contient autre chose que des lettres A-Z."""
-    if not isinstance(mot_cle, str) or mot_cle == "":
+    """Refuse un mot-clé qui n'est pas un texte, vide, ou avec autre chose que A-Z."""
+    if not isinstance(mot_cle, str):
+        raise TypeError("Le mot-clé doit être un texte (str).")
+    if mot_cle == "":
         raise ValueError("Le mot-clé ne doit pas être vide.")
     for caractere in mot_cle:
         if caractere not in ALPHABET and caractere not in ALPHABET.lower():
@@ -31,12 +33,20 @@ def construire_alphabet_protege(mot_cle):
     On écrit le mot-clé en majuscules, puis le reste de l'alphabet.
     On ne garde une lettre que la première fois qu'on la voit : cela
     supprime les doublons du mot-clé et ajoute les lettres qui manquent.
+
+    Si l'alphabet obtenu est identique à l'alphabet normal (par exemple avec
+    le mot-clé ABCD), rien ne serait protégé : on refuse ce mot-clé.
     """
     _verifier_mot_cle(mot_cle)
     alphabet_protege = ""
     for lettre in mot_cle.upper() + ALPHABET:
         if lettre not in alphabet_protege:
             alphabet_protege += lettre
+    if alphabet_protege == ALPHABET:
+        raise ValueError(
+            "Ce mot-clé ne protège rien : l'alphabet protégé serait "
+            "identique à l'alphabet normal."
+        )
     return alphabet_protege
 
 
