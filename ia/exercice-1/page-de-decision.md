@@ -30,6 +30,7 @@ On n'apprend pas de mot de fin de phrase : le clavier propose le mot suivant, il
 
 ## 4. Fréquences et départage
 - **Fréquence d'une suite** = combien de fois ce mot est venu après, divisé par le nombre total de suites de ce mot, en pourcentage. Ainsi, **toutes les suites d'un mot font toujours 100 % au total** (premier test de la consigne).
+- **Arrondis** : avec trois suites à égalité, chacune vaut 33,33… %, et les valeurs affichées arrondies peuvent faire 99,99 %. Le calcul garde les valeurs non arrondies (l'arrondi ne sert qu'à l'affichage), et le test « 100 % » accepte un très petit écart (`assertAlmostEqual` en Python).
 - **Les 3 propositions** sont les 3 suites les plus fréquentes. Leur total peut être inférieur à 100 % s'il y a d'autres suites.
 - **En cas d'égalité**, on classe par ordre alphabétique. Sans cette règle, le résultat pourrait changer d'un lancement à l'autre et les tests ne seraient pas stables.
 
@@ -54,9 +55,12 @@ Exemple : on envoie `je suis prêt`. La suite `suis` après `je` passe à 2 fois
 - **Texte vide** : le clavier propose les premiers mots de phrase (il utilise `<début>`).
 - **Moins de 3 suites connues** : il propose ce qu'il a, sans en inventer.
 
+- **Corpus de moins de 200 phrases** : le code fonctionne quand même, il apprend les phrases disponibles et affiche un avertissement avec le nombre de phrases. Il ne bloque pas, car on doit pouvoir le tester avant que le corpus soit complet. Les 200 phrases restent obligatoires pour le rendu final.
+- **Corpus vide** : le clavier ne plante pas et ne propose rien.
+
 ## 8. Tests prévus
 Les trois tests de la consigne :
-1. Pour plusieurs mots, les fréquences de toutes leurs suites font 100 % au total.
+1. Pour plusieurs mots, les fréquences de toutes leurs suites font 100 % au total (à un très petit écart d'arrondi près).
 2. Un mot jamais vu ne fait pas planter le clavier et donne une liste vide.
 3. Après l'envoi d'un nouveau message, les propositions changent.
 
@@ -64,7 +68,8 @@ Tests en plus :
 - le découpage des exemples de la section 3 ;
 - le départage par ordre alphabétique ;
 - l'exemple `je suis prêt` de la section 6 ;
-- le texte vide.
+- le texte vide ;
+- un corpus de moins de 200 phrases : avertissement, mais pas d'erreur.
 
 ## 9. Limites
 - Le clavier ne voit qu'**un seul mot de contexte** : après `je`, il ne sait pas s'il s'agit de `je suis` ou de `je fais`, car il ne regarde pas ce qui précède.
